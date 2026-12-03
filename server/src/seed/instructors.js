@@ -5,7 +5,8 @@ import { connectDB } from '../config/db.js';
 import { Instructor } from '../models/Instructor.js';
 
 // Seed data for the Instructor Portal NoSQL injection lab.
-// Passwords are plaintext ON PURPOSE (see Instructor model / Flow.md).
+// Passwords are written here in plaintext only as seed input. The model hashes
+// them with bcrypt before they reach the database.
 const instructors = [
   {
     name: 'Prof. Alice Smith',
@@ -50,7 +51,9 @@ const instructors = [
 async function run() {
   await connectDB();
   await Instructor.deleteMany({});
-  const created = await Instructor.insertMany(instructors);
+  // create() (not insertMany) so the model's pre('save') hook bcrypt-hashes
+  // each password before it is stored.
+  const created = await Instructor.create(instructors);
   console.log(`Seeded ${created.length} instructor(s):`);
   for (const i of created) {
     console.log(`  - ${i.username} (${i.role})`);
